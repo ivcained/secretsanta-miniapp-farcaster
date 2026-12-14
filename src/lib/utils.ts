@@ -9,7 +9,8 @@ export const METADATA = {
   bannerImageUrl: `${ORIGIN}/banner.png`,
   iconImageUrl: `${ORIGIN}/icon.png`,
   homeUrl: ORIGIN,
-  splashBackgroundColor: "#DC2626",
+  splashImageUrl: `${ORIGIN}/splash.png`,
+  splashBackgroundColor: "#FFFFFF",
   primaryCategory: "entertainment",
   screenshotUrls: [
     `${ORIGIN}/screen1.png`,

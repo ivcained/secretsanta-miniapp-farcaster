@@ -11,7 +11,7 @@ const frame = {
       type: "launch_frame",
       name: METADATA.name,
       url: METADATA.homeUrl,
-      splashImageUrl: METADATA.iconImageUrl,
+      splashImageUrl: METADATA.splashImageUrl,
       splashBackgroundColor: METADATA.splashBackgroundColor
     }
   }

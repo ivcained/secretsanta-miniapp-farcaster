@@ -226,3 +226,12 @@ Logos come from the official NS brand kit at
 backgrounds and white on dark; do not recolor. The mark is used on the sign-in
 screen, the NS IRL switch, the NS IRL-only switch in the create form, the
 `NS IRL` chain badge, and the footer wordmark.
+
+### Splash image
+
+`public/splash.png` (200x200, shown by Farcaster clients while the mini app
+loads) and `public/splash-1024.png` (source) are generated with the Surplus
+images API (`scripts/gen-splash.py`, model `venice-gpt-image-2`): the Network
+School plus-flag in black with a red Santa hat on the corner, on white. The
+manifest's `splashImageUrl` points at `/splash.png` with
+`splashBackgroundColor: #ffffff`.

@@ -13,8 +13,8 @@
     "homeUrl": "https://secretsanta.ivc.lol",
     "iconUrl": "https://secretsanta.ivc.lol/icon.png",
     "imageUrl": "https://secretsanta.ivc.lol/banner.png",
-    "splashImageUrl": "https://secretsanta.ivc.lol/icon.png",
-    "splashBackgroundColor": "#dc2626",
+    "splashImageUrl": "https://secretsanta.ivc.lol/splash.png",
+    "splashBackgroundColor": "#ffffff",
     "subtitle": "The art of Gifting",
     "description": "Anonymous gift-giving magic for Farcaster! Create or join Secret Santa chains, send anonymous gifts, and spread holiday cheer.",
     "screenshotUrls": [
