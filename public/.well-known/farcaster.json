@@ -1,4 +1,9 @@
 {
+  "accountAssociation": {
+    "header": "eyJmaWQiOjE5MTU1NCwidHlwZSI6ImN1c3RvZHkiLCJrZXkiOiIweDI4NTQ1OUREQzA2NDkwOGQ4NjAzYjc2MjIzMDNkZEUzMEM0OTY2ZTUifQ",
+    "payload": "eyJkb21haW4iOiJzZWNyZXRzYW50YS5pdmMubG9sIn0",
+    "signature": "F0cXRLtjw9ZXhygDntBU1nvervo9eDDFn3+ujQdzmKI7F7XOSDktSeOnOgTHoV3n/4JJ3suZB77uyWopY40alxw="
+  },
   "baseBuilder": {
     "ownerAddress": "0xF928350196dFb7e9D7e0391180B7fbe25c7cdC98"
   },

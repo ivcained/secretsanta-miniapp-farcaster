@@ -5,9 +5,9 @@ export async function GET() {
     accountAssociation: {
       header:
         "eyJmaWQiOjE5MTU1NCwidHlwZSI6ImN1c3RvZHkiLCJrZXkiOiIweDI4NTQ1OUREQzA2NDkwOGQ4NjAzYjc2MjIzMDNkZEUzMEM0OTY2ZTUifQ",
-      payload: "eyJkb21haW4iOiJzZWNyZXRzYW50YS5xdWVzdCJ9",
+      payload: "eyJkb21haW4iOiJzZWNyZXRzYW50YS5pdmMubG9sIn0",
       signature:
-        "dynzrSREXB0D4siEne2Ep/qjMgB3fF98viSjiK+l6NcEdF468tYKevfe87J4NSoMSnAke0MEoTHNVnzzEXm+lBs=",
+        "F0cXRLtjw9ZXhygDntBU1nvervo9eDDFn3+ujQdzmKI7F7XOSDktSeOnOgTHoV3n/4JJ3suZB77uyWopY40alxw=",
     },
     frame: {
       version: "1",
