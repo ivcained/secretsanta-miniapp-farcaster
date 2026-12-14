@@ -185,7 +185,7 @@ finish() {
 
 ENV_FILE="/root/secretsanta-orig/.env.local"
 SERVICE="secretsanta"
-NEYNAR_API="https://api.neynar.com"
+NEYNAR_API="https://api.neynar.com/v2/farcaster"
 APP_URL="http://127.0.0.1:3310"
 TOTAL_STAGES=4
 
@@ -219,7 +219,7 @@ while true; do
     note "key accepted"
     break
   fi
-  warn "that key did not work (HTTP $_code: 401 = bad key, 402 = no credits, 000 = network)"
+  warn "that key did not work (HTTP $_code: 401 = bad key, 402 = no credits, 404 = wrong URL, 000 = network)"
   confirm "Try another key?" || { warn "nothing saved"; exit 1; }
 done
 
