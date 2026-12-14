@@ -187,3 +187,31 @@ MIT License - see LICENSE file for details.
 - Built with [Base MiniKit](https://docs.base.org/builderkits/minikit/overview)
 - User validation powered by [Neynar](https://neynar.com)
 - Database hosted on [Supabase](https://supabase.com)
+---
+
+## Self-hosted deploy (secretsanta.ivc.lol)
+
+Live on the LC VPS at `https://secretsanta.ivc.lol` (nginx → `127.0.0.1:3310`,
+systemd unit `secretsanta`).
+
+- **Database**: local Postgres (`secretsanta-pg`, docker) with PostgREST
+  (`secretsanta-postgrest` on `127.0.0.1:3016`) behind a tiny nginx proxy on
+  `127.0.0.1:3017` that maps `/rest/v1/*` → PostgREST. Run both migrations in
+  `supabase/migrations/` (001, 002, 003) in order.
+- **Farcaster data**: without `NEYNAR_API_KEY`, `src/lib/neynar.ts` falls back
+  to the public Warpcast API (`src/lib/farcaster-public.ts`) and reports score
+  1. Set `NEYNAR_API_KEY` to restore score gating and push notifications.
+- **NS IRL mode**: a switch in the header ("NS IRL mode") filters to NS chains;
+  the create form has an "NS IRL only" switch (`gift_chains.is_ns`). It is
+  self-declared — no badge verification. NS membership is only a hint:
+  `src/lib/ns-members.ts` unions `NS_ALLOWLIST_FIDS` and
+  `data/ns-members.json` (`{"fids":[...]}`) and `POST /api/user/validate`
+  returns `nsMember`.
+- **Manifest**: `accountAssociation` was removed from
+  `public/.well-known/farcaster.json` because the old one was signed for
+  `secretsanta.quest`. Sign a new one for `secretsanta.ivc.lol` with the FID
+  that owns the app.
+- **Env** (`/root/secretsanta-orig/.env.local`): `NEXT_PUBLIC_URL`,
+  `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+  `SUPABASE_SERVICE_ROLE_KEY`, `NS_ALLOWLIST_FIDS`, `NS_MEMBERS_FILE`,
+  `NEYNAR_MIN_USER_SCORE`, `NEYNAR_API_KEY` (optional).
