@@ -398,9 +398,19 @@ export default function SecretSantaChain() {
             Secret Santa
           </h1>
           <div className="text-6xl mb-4">🎄🎁🎅</div>
-          <p className="text-gray-700 mb-6 text-lg">
+          <p className="text-gray-700 mb-2 text-lg">
             Anonymous gifting magic for Farcaster
           </p>
+          <div className="mb-6 flex items-center justify-center gap-2">
+            <img
+              src="/brand/ns-plus-flag-black.svg"
+              alt="Network School"
+              className="h-5 w-auto"
+            />
+            <span className="text-xs font-semibold tracking-wide text-gray-500">
+              NS IRL mode · Network School
+            </span>
+          </div>
           <AuthButton />
         </div>
       </div>
@@ -466,10 +476,17 @@ export default function SecretSantaChain() {
 
         {/* NS IRL switch */}
         <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-white/70 px-3 py-2 backdrop-blur">
-          <div className="leading-tight">
-            <div className="text-sm font-bold text-gray-800">NS IRL mode</div>
-            <div className="text-[11px] text-gray-500">
-              {nsMode ? "Showing NS IRL chains only" : "Showing all chains"}
+          <div className="flex items-center gap-2 leading-tight">
+            <img
+              src="/brand/ns-plus-flag-black.svg"
+              alt="Network School"
+              className="h-6 w-auto"
+            />
+            <div>
+              <div className="text-sm font-bold text-gray-800">NS IRL mode</div>
+              <div className="text-[11px] text-gray-500">
+                {nsMode ? "Showing NS IRL chains only" : "Showing all chains"}
+              </div>
             </div>
           </div>
           <button
@@ -850,6 +867,16 @@ export default function SecretSantaChain() {
 
         {/* Add Miniapp Prompt */}
         <AddFramePrompt />
+
+        {/* NS brand footer */}
+        <div className="mt-8 pb-2 flex items-center justify-center gap-2 opacity-80">
+          <img
+            src="/brand/ns-school-black.svg"
+            alt="Network School"
+            className="h-4 w-auto"
+          />
+          <span className="text-[11px] text-gray-500">for the NS IRL meetup</span>
+        </div>
       </div>
     </div>
   );

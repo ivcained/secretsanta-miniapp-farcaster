@@ -215,3 +215,14 @@ systemd unit `secretsanta`).
   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `NS_ALLOWLIST_FIDS`, `NS_MEMBERS_FILE`,
   `NEYNAR_MIN_USER_SCORE`, `NEYNAR_API_KEY` (optional).
+
+### NS branding
+
+Logos come from the official NS brand kit at
+`https://assets.ns.com/static/about/network-state-and-network-school-logos.zip`
+(linked from https://ns.com/about#brand) and live in `public/brand/`:
+`ns-plus-flag-{black,white}.svg` (the "+" flag mark), `ns-plus-flag-avatar-*`,
+`ns-school-{black,white}.svg` (wordmark), `ns-com-*`. Use black on light
+backgrounds and white on dark; do not recolor. The mark is used on the sign-in
+screen, the NS IRL switch, the NS IRL-only switch in the create form, the
+`NS IRL` chain badge, and the footer wordmark.

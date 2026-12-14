@@ -163,11 +163,18 @@ export function CreateChainModal({
 
           {/* NS IRL switch: self-declared, no membership check */}
           <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
-            <div className="leading-tight">
-              <div className="text-sm font-bold text-gray-800">NS IRL only</div>
-              <div className="text-[11px] text-gray-500">
-                Mark this chain for the NS IRL meetup. Only shows when the NS IRL
-                switch is on.
+            <div className="flex items-center gap-2 leading-tight">
+              <img
+                src="/brand/ns-plus-flag-black.svg"
+                alt="Network School"
+                className="h-6 w-auto"
+              />
+              <div>
+                <div className="text-sm font-bold text-gray-800">NS IRL only</div>
+                <div className="text-[11px] text-gray-500">
+                  Mark this chain for the NS IRL meetup. Only shows when the NS IRL
+                  switch is on.
+                </div>
               </div>
             </div>
             <button

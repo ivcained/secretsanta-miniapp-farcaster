@@ -109,7 +109,12 @@ export function ChainCard({
                 {chain.theme || "holiday"}
               </span>
               {chain.is_ns && (
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-neutral-900 text-white text-xs font-bold">
+                  <img
+                    src="/brand/ns-plus-flag-white.svg"
+                    alt=""
+                    className="h-3 w-auto"
+                  />
                   NS IRL
                 </span>
               )}
