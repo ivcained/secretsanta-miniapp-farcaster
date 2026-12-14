@@ -19,6 +19,7 @@ interface ChainCardProps {
     gift_deadline: string;
     reveal_date: string;
     creator_fid?: number;
+    is_ns?: boolean;
   };
   currentUserFid?: number;
   onJoin?: (chainId: string) => void;
@@ -107,6 +108,11 @@ export function ChainCard({
               <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
                 {chain.theme || "holiday"}
               </span>
+              {chain.is_ns && (
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500 text-white">
+                  NS IRL
+                </span>
+              )}
               <span className="text-xs font-semibold text-gray-600">
                 ${chain.budget_min}-${chain.budget_max}
               </span>

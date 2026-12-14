@@ -37,19 +37,15 @@ export async function GET() {
         "wallet.getEthereumProvider",
       ],
       requiredChains: ["eip155:8453", "eip155:10"],
-      canonicalDomain: "secretsanta.quest",
+      canonicalDomain: (() => { try { return new URL(METADATA.homeUrl).host; } catch { return "secretsanta.ivc.lol"; } })(),
       noindex: false,
       tags: ["santa", "secretsanta", "xmas", "christmas", "holidays"],
       primaryCategory: "entertainment",
       webhookUrl:
         "https://api.neynar.com/f/app/239d30cd-d7eb-48f5-982c-370a27c4e6ac/event",
       subtitle: "The art of Gifting.",
-      screenshotUrls: [
-        "https://secretsanta.quest/screen1.png",
-        "https://secretsanta.quest/screen2.png",
-        "https://secretsanta.quest/screen3.png",
-      ],
-      heroImageUrl: "https://secretsanta.quest/hero.png",
+      screenshotUrls: METADATA.screenshotUrls,
+      heroImageUrl: `${METADATA.homeUrl}/hero.png`,
       tagline: "The art of Gifting",
     },
     baseBuilder: {

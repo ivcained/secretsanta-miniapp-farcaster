@@ -1,34 +1,36 @@
 {
-  "accountAssociation": {
-    "header": "eyJmaWQiOjE5MTU1NCwidHlwZSI6ImN1c3RvZHkiLCJrZXkiOiIweDI4NTQ1OUREQzA2NDkwOGQ4NjAzYjc2MjIzMDNkZEUzMEM0OTY2ZTUifQ",
-    "payload": "eyJkb21haW4iOiJzZWNyZXRzYW50YS5xdWVzdCJ9",
-    "signature": "dynzrSREXB0D4siEne2Ep/qjMgB3fF98viSjiK+l6NcEdF468tYKevfe87J4NSoMSnAke0MEoTHNVnzzEXm+lBs="
-  },
   "baseBuilder": {
     "ownerAddress": "0xF928350196dFb7e9D7e0391180B7fbe25c7cdC98"
   },
   "frame": {
     "version": "1",
     "name": "Secret Santa",
-    "homeUrl": "https://secretsanta.quest",
-    "iconUrl": "https://secretsanta.quest/icon.png",
-    "imageUrl": "https://secretsanta.quest/banner.png",
-    "splashImageUrl": "https://secretsanta.quest/icon.png",
+    "homeUrl": "https://secretsanta.ivc.lol",
+    "iconUrl": "https://secretsanta.ivc.lol/icon.png",
+    "imageUrl": "https://secretsanta.ivc.lol/banner.png",
+    "splashImageUrl": "https://secretsanta.ivc.lol/icon.png",
     "splashBackgroundColor": "#dc2626",
     "subtitle": "The art of Gifting",
     "description": "Anonymous gift-giving magic for Farcaster! Create or join Secret Santa chains, send anonymous gifts, and spread holiday cheer.",
     "screenshotUrls": [
-      "https://secretsanta.quest/screen1.png",
-      "https://secretsanta.quest/screen2.png",
-      "https://secretsanta.quest/screen3.png"
+      "https://secretsanta.ivc.lol/screen1.png",
+      "https://secretsanta.ivc.lol/screen2.png",
+      "https://secretsanta.ivc.lol/screen3.png"
     ],
     "primaryCategory": "entertainment",
-    "tags": ["santa", "secretsanta", "xmas", "christmas", "holidays"],
-    "heroImageUrl": "https://secretsanta.quest/hero.png",
+    "tags": [
+      "santa",
+      "secretsanta",
+      "xmas",
+      "christmas",
+      "holidays"
+    ],
+    "heroImageUrl": "https://secretsanta.ivc.lol/hero.png",
     "tagline": "The art of Gifting",
     "ogTitle": "Secret Santa Chain",
     "ogDescription": "Anonymous gift-giving magic for Farcaster!",
-    "ogImageUrl": "https://secretsanta.quest/banner.png",
-    "webhookUrl": "https://api.neynar.com/f/app/239d30cd-d7eb-48f5-982c-370a27c4e6ac/event"
+    "ogImageUrl": "https://secretsanta.ivc.lol/banner.png",
+    "webhookUrl": "https://api.neynar.com/f/app/239d30cd-d7eb-48f5-982c-370a27c4e6ac/event",
+    "canonicalDomain": "secretsanta.ivc.lol"
   }
 }

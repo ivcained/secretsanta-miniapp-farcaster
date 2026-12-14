@@ -21,6 +21,7 @@ const createChainSchema = z.object({
   maxParticipants: z.number().min(2).max(100).default(50),
   joinDeadline: z.string().datetime(),
   revealDate: z.string().datetime(),
+  isNs: z.boolean().optional(),
 });
 
 /**
@@ -98,6 +99,7 @@ export async function GET(request: NextRequest) {
       reveal_date: chain.reveal_date,
       currency: chain.currency,
       creator_fid: chain.creator_fid,
+      is_ns: Boolean(chain.is_ns),
     }));
 
     return NextResponse.json({
@@ -219,6 +221,7 @@ export async function POST(request: NextRequest) {
         join_deadline: data.joinDeadline,
         reveal_date: data.revealDate,
         status: "open",
+        is_ns: data.isNs === true,
       })
       .select()
       .single();

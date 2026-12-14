@@ -7,6 +7,32 @@ const NEYNAR_API_KEY = process.env.NEYNAR_API_KEY;
 const NEYNAR_BASE_URL = "https://api.neynar.com";
 const MIN_USER_SCORE = parseFloat(process.env.NEYNAR_MIN_USER_SCORE || "0.28");
 
+import {
+  fetchPublicUser,
+  fetchPublicUsers,
+  type PublicFcUser,
+} from "./farcaster-public";
+
+/**
+ * Adapt a keyless Warpcast API user to the Neynar user shape the app expects.
+ * No Neynar score is available without a key, so it reports 1.
+ */
+function toNeynarUser(u: PublicFcUser): NeynarUser {
+  return {
+    fid: u.fid,
+    username: u.username,
+    display_name: u.displayName,
+    pfp_url: u.pfpUrl,
+    custody_address: "",
+    follower_count: u.followerCount,
+    following_count: u.followingCount,
+    verifications: [],
+    verified_addresses: { eth_addresses: [], sol_addresses: [] },
+    experimental: { neynar_user_score: 1 },
+    profile: { bio: { text: u.bio } },
+  };
+}
+
 // Types for Neynar API responses
 export interface NeynarUser {
   fid: number;
@@ -47,10 +73,9 @@ export interface UserValidationResult {
  */
 export async function getUserByFid(fid: number): Promise<NeynarUser | null> {
   if (!NEYNAR_API_KEY) {
-    console.error("NEYNAR_API_KEY is not configured - check .env.local");
-    return null;
+    const u = await fetchPublicUser(fid);
+    return u ? toNeynarUser(u) : null;
   }
-
   const url = `${NEYNAR_BASE_URL}/v2/farcaster/user/bulk?fids=${fid}`;
   console.log(`[Neynar] Fetching user with FID: ${fid}`);
 
@@ -94,12 +119,10 @@ export async function getUserByFid(fid: number): Promise<NeynarUser | null> {
  * Fetch multiple users by FIDs from Neynar API
  */
 export async function getUsersByFids(fids: number[]): Promise<NeynarUser[]> {
-  if (!NEYNAR_API_KEY) {
-    console.error("NEYNAR_API_KEY is not configured");
-    return [];
-  }
-
   if (fids.length === 0) return [];
+  if (!NEYNAR_API_KEY) {
+    return (await fetchPublicUsers(fids)).map(toNeynarUser);
+  }
 
   try {
     // Neynar API supports up to 100 FIDs per request

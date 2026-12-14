@@ -1,18 +1,20 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+const ORIGIN = (process.env.NEXT_PUBLIC_URL ?? "https://secretsanta.ivc.lol").replace(/\/+$/, "");
+
 export const METADATA = {
   name: "Secret Santa Chain",
   description: "Anonymous gifting network for the Farcaster community",
-  bannerImageUrl: "https://secretsanta.quest/banner.png",
-  iconImageUrl: "https://secretsanta.quest/icon.png",
-  homeUrl: process.env.NEXT_PUBLIC_URL ?? "https://secretsanta.quest",
+  bannerImageUrl: `${ORIGIN}/banner.png`,
+  iconImageUrl: `${ORIGIN}/icon.png`,
+  homeUrl: ORIGIN,
   splashBackgroundColor: "#DC2626",
   primaryCategory: "entertainment",
   screenshotUrls: [
-    "https://secretsanta.quest/screen1.png",
-    "https://secretsanta.quest/screen2.png",
-    "https://secretsanta.quest/screen3.png",
+    `${ORIGIN}/screen1.png`,
+    `${ORIGIN}/screen2.png`,
+    `${ORIGIN}/screen3.png`,
   ],
   tags: ["secretsanta, christmas, santa, xmas, holidays"],
   webhookUrl:

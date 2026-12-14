@@ -36,6 +36,7 @@ interface GiftChain {
   gift_deadline: string;
   reveal_date: string;
   creator_fid?: number;
+  is_ns?: boolean;
   isJoined?: boolean;
   myAssignment?: {
     recipientFid: number;
@@ -120,6 +121,23 @@ export default function SecretSantaChain() {
   const [thankYouModal, setThankYouModal] = useState<string | null>(null);
   const [showSupportModal, setShowSupportModal] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
+  // NS IRL switch: self-declared, remembered per device.
+  const [nsMode, setNsMode] = useState(false);
+  useEffect(() => {
+    try {
+      setNsMode(localStorage.getItem("santa_ns_mode") === "1");
+    } catch {}
+  }, []);
+  const toggleNsMode = () => {
+    setNsMode((v) => {
+      const next = !v;
+      try {
+        localStorage.setItem("santa_ns_mode", next ? "1" : "0");
+      } catch {}
+      return next;
+    });
+  };
+  const visibleChains = nsMode ? chains.filter((c) => c.is_ns) : chains;
 
   const ctx = frameContext?.context as Record<string, unknown> | undefined;
   const client = ctx?.client as Record<string, unknown> | undefined;
@@ -445,6 +463,35 @@ export default function SecretSantaChain() {
             </button>
           )}
         </div>
+
+        {/* NS IRL switch */}
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-white/70 px-3 py-2 backdrop-blur">
+          <div className="leading-tight">
+            <div className="text-sm font-bold text-gray-800">NS IRL mode</div>
+            <div className="text-[11px] text-gray-500">
+              {nsMode ? "Showing NS IRL chains only" : "Showing all chains"}
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={nsMode}
+            aria-label="Toggle NS IRL mode"
+            onClick={() => {
+              sounds.playClick();
+              toggleNsMode();
+            }}
+            className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+              nsMode ? "bg-amber-500" : "bg-gray-300"
+            }`}
+          >
+            <span
+              className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${
+                nsMode ? "left-[22px]" : "left-0.5"
+              }`}
+            />
+          </button>
+        </div>
       </div>
 
       {/* Christmas Tab Navigation */}
@@ -506,11 +553,13 @@ export default function SecretSantaChain() {
                 <div className="text-5xl animate-spin mb-4">🎄</div>
                 <p className="text-gray-600">Loading chains...</p>
               </div>
-            ) : chains.length === 0 ? (
+            ) : visibleChains.length === 0 ? (
               <div className="text-center py-12 bg-white/80 backdrop-blur rounded-2xl">
                 <div className="text-6xl mb-4">🎄</div>
                 <p className="text-gray-600 mb-4 text-lg">
-                  No chains available yet
+                  {nsMode
+                    ? "No NS IRL chains yet"
+                    : "No chains available yet"}
                 </p>
                 <button
                   onClick={() => {
@@ -531,7 +580,7 @@ export default function SecretSantaChain() {
                   </div>
                 )}
                 <div className="grid gap-4">
-                  {chains.map((chain) => (
+                  {visibleChains.map((chain) => (
                     <ChainCard
                       key={chain.id}
                       chain={chain}

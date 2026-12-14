@@ -40,6 +40,7 @@ export function CreateChainModal({
     joinDeadline: formatDateForInput(joinDeadline),
     giftDeadline: formatDateForInput(giftDeadline),
     revealDate: formatDateForInput(revealDate),
+    isNs: false,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -69,6 +70,7 @@ export function CreateChainModal({
         maxParticipants: formData.maxParticipants,
         joinDeadline: joinDeadlineISO,
         revealDate: revealDateISO,
+        isNs: formData.isNs,
       };
 
       console.log("[CreateChain] Sending request:", requestBody);
@@ -157,6 +159,35 @@ export function CreateChainModal({
               minLength={3}
               maxLength={100}
             />
+          </div>
+
+          {/* NS IRL switch: self-declared, no membership check */}
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+            <div className="leading-tight">
+              <div className="text-sm font-bold text-gray-800">NS IRL only</div>
+              <div className="text-[11px] text-gray-500">
+                Mark this chain for the NS IRL meetup. Only shows when the NS IRL
+                switch is on.
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={formData.isNs}
+              aria-label="Toggle NS IRL only"
+              onClick={() =>
+                setFormData({ ...formData, isNs: !formData.isNs })
+              }
+              className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+                formData.isNs ? "bg-amber-500" : "bg-gray-300"
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${
+                  formData.isNs ? "left-[22px]" : "left-0.5"
+                }`}
+              />
+            </button>
           </div>
 
           <div>

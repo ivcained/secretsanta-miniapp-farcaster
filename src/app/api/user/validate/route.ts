@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { validateUserScore, getMinUserScore } from "@/lib/neynar";
 import { supabaseAdmin } from "@/lib/supabase";
+import { checkNsMember } from "@/lib/ns-members";
 
 export async function POST(request: NextRequest) {
   try {
@@ -83,6 +84,7 @@ export async function POST(request: NextRequest) {
       valid: true,
       score: validation.score,
       minScore: getMinUserScore(),
+      nsMember: checkNsMember(fidNumber).member,
       user: {
         fid: validation.user?.fid,
         username: validation.user?.username,
