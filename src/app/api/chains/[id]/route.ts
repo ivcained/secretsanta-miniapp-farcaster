@@ -163,7 +163,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
           display_name: neynarUser.display_name || null,
           pfp_url: neynarUser.pfp_url || null,
           custody_address: neynarUser.custody_address || null,
-          neynar_score: neynarUser.experimental?.neynar_user_score || null,
+          neynar_score: neynarUser.score ?? neynarUser.experimental?.neynar_user_score ?? null,
         },
         { onConflict: "fid", ignoreDuplicates: false }
       );

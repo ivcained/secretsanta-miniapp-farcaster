@@ -29,6 +29,7 @@ function toNeynarUser(u: PublicFcUser): NeynarUser {
     verifications: [],
     verified_addresses: { eth_addresses: [], sol_addresses: [] },
     experimental: { neynar_user_score: 1 },
+    score: 1,
     profile: { bio: { text: u.bio } },
   };
 }
@@ -47,6 +48,7 @@ export interface NeynarUser {
     eth_addresses: string[];
     sol_addresses: string[];
   };
+  score?: number;
   experimental: {
     neynar_user_score: number;
   };
@@ -187,7 +189,7 @@ export async function validateUserScore(
     };
   }
 
-  const score = user.experimental?.neynar_user_score || 0;
+  const score = user.score ?? user.experimental?.neynar_user_score ?? 0;
   console.log(
     `[Neynar] User ${user.username} (FID: ${fid}) has score: ${score}`
   );
