@@ -235,3 +235,20 @@ images API (`scripts/gen-splash.py`, model `venice-gpt-image-2`): the Network
 School plus-flag in black with a red Santa hat on the corner, on white. The
 manifest's `splashImageUrl` points at `/splash.png` with
 `splashBackgroundColor: #ffffff`.
+
+### No wallet
+
+Wallet integration (wagmi, onchainkit, Base Pay, USDC tipping, send-token /
+swap-token actions, SIWF via auth-client) was removed. Auth now runs on
+`@farcaster/miniapp-sdk` only: host context gives the FID, and
+`sdk.actions.signIn` covers the fallback. Gifts are messages only, no token
+transfers. The manifest no longer lists wallet capabilities or required chains.
+
+### Generate buttons
+
+Every main text field has a ✨ Generate button (chain name + description in the
+create form, gift message, thank-you message). They call `POST /api/generate`,
+which asks the Surplus chat API (`SURPLUS_INTELLIGENCE_API_KEY`, model
+`SURPLUS_TEXT_MODEL`, default `gemini-3.1-flash-lite`) for JSON and falls back
+to built-in copy if the call fails. "NS IRL only" in the create form is on by
+default.

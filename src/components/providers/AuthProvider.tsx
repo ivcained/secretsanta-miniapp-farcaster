@@ -9,12 +9,6 @@ import React, {
   ReactNode,
 } from "react";
 import { sdk } from "@farcaster/miniapp-sdk";
-import { useAuthenticate, useMiniKit } from "@coinbase/onchainkit/minikit";
-import {
-  createAppClient,
-  generateNonce,
-  viemConnector,
-} from "@farcaster/auth-client";
 
 // Types
 export interface AuthUser {
@@ -76,12 +70,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isCheckingContext, setIsCheckingContext] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // MiniKit's useAuthenticate hook - provides signIn function for SIWF
-  // Current API: { signIn: (options) => Promise<SignInResult | false> }
-  const { signIn: miniKitSignIn } = useAuthenticate();
+  // Farcaster host context (set once on mount, from the mini app SDK).
+  const [context, setContext] = useState<{ user?: { fid?: number } } | null>(null);
 
-  // MiniKit context for UX hints (non-cryptographic)
-  const { context } = useMiniKit();
+  useEffect(() => {
+    let cancelled = false;
+    sdk.context
+      .then((c) => {
+        if (!cancelled) setContext(c as unknown as { user?: { fid?: number } });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Helper function to login with FID
   const loginWithFid = useCallback(
@@ -326,7 +328,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [user]);
 
-  // Sign in with Farcaster using useAuthenticate's signIn function
+  // Sign in with Farcaster. Inside a Farcaster client the host gives us the
+  // account in context; otherwise ask the host to sign a SIWF message.
   const signIn = useCallback(async (): Promise<void> => {
     setIsLoading(true);
     setError(null);
@@ -334,140 +337,52 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       console.log("[Auth] Starting sign-in process...");
 
-      // First, check MiniKit context (in case we're in Farcaster but context wasn't ready earlier)
+      // 1. The host context already tells us who is signed in.
       if (context?.user?.fid) {
-        console.log("[Auth] Found FID in MiniKit context:", context.user.fid);
+        console.log("[Auth] Found FID in host context:", context.user.fid);
         await loginWithFid(context.user.fid);
         setIsInFarcasterApp(true);
-        setIsLoading(false);
         return;
       }
 
-      // Try SDK context as fallback
       try {
         const sdkContext = await sdk.context;
         if (sdkContext?.user?.fid) {
           console.log("[Auth] Found FID in SDK context:", sdkContext.user.fid);
+          setContext(sdkContext as unknown as { user?: { fid?: number } });
           await loginWithFid(sdkContext.user.fid);
           setIsInFarcasterApp(true);
-          setIsLoading(false);
           return;
         }
       } catch (contextError) {
-        console.log("[Auth] No SDK context available, proceeding with SIWF");
+        console.log("[Auth] No SDK context available:", contextError);
       }
 
-      // Generate nonce for SIWF (Sign In With Farcaster)
-      const nonce = await generateNonce();
-      if (!nonce) throw new Error("Unable to generate nonce");
-      console.log("[Auth] Generated nonce:", nonce);
-
-      // Use MiniKit's signIn for cryptographic authentication
-      console.log("[Auth] Calling MiniKit signIn...");
-      const result = await miniKitSignIn({ nonce });
-      console.log(
-        "[Auth] MiniKit signIn result:",
-        JSON.stringify(result, null, 2)
-      );
-
-      if (result === false) {
-        // Authentication was cancelled or failed
-        // Provide helpful error message based on environment
-        if (!isInFarcasterApp) {
-          setError(
-            "Sign-in was cancelled or failed. Please open this app in Warpcast or another Farcaster client to sign in."
-          );
-        } else {
-          setError("Sign-in was cancelled or failed. Please try again.");
-        }
-        setIsLoading(false);
-        return;
-      }
-
-      // Check if result has fid directly (some SDK versions include it)
-      let fid: number | undefined;
-      let signature: string | undefined;
-      let message: string | undefined;
-
-      // Store signature and message for cryptographic proof
-      if (result.message && result.signature) {
-        signature = result.signature as string;
-        message = result.message;
-      }
-
-      // Try to get FID from the result directly first
-      if (result && typeof result === "object" && "fid" in result) {
-        fid = (result as { fid?: number }).fid;
-        console.log("[Auth] FID found directly in result:", fid);
-      }
-
-      // If no FID yet, try to verify the sign-in message
-      if (!fid && result.message && result.signature) {
-        console.log("[Auth] Creating app client for verification...");
-        const appClient = createAppClient({
-          ethereum: viemConnector(),
-        });
-
-        console.log("[Auth] Verifying sign-in message...");
-        console.log("[Auth] Message:", result.message);
-        console.log("[Auth] Domain:", new URL(window.location.origin).hostname);
-
-        try {
-          const verifyResult = await appClient.verifySignInMessage({
-            message: result.message,
-            signature: result.signature as `0x${string}`,
-            domain: new URL(window.location.origin).hostname,
-            nonce: nonce,
-            acceptAuthAddress: true,
+      // 2. Ask the host to sign a Sign-In-With-Farcaster message (no wallet).
+      try {
+        const nonceBytes = crypto.getRandomValues(new Uint8Array(8));
+        const nonce = Array.from(nonceBytes)
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+        console.log("[Auth] Calling sdk.actions.signIn...");
+        const result = await sdk.actions.signIn({ nonce });
+        const sdkContext = await sdk.context;
+        const fid = sdkContext?.user?.fid;
+        if (fid) {
+          await loginWithFid(fid, {
+            signature: result?.signature,
+            message: result?.message,
           });
-          console.log(
-            "[Auth] Verify result:",
-            JSON.stringify(verifyResult, null, 2)
-          );
-
-          if (verifyResult.success && verifyResult.fid) {
-            fid = verifyResult.fid;
-            console.log("[Auth] FID from verification:", fid);
-          } else {
-            console.error(
-              "[Auth] Verification failed or no FID:",
-              verifyResult
-            );
-          }
-        } catch (verifyError) {
-          console.error("[Auth] Verification error:", verifyError);
-          // Continue to try other methods
+          setIsInFarcasterApp(true);
+          return;
         }
+      } catch (signInError) {
+        console.log("[Auth] Host signIn failed:", signInError);
       }
 
-      // Try to get FID from SDK context as fallback
-      if (!fid) {
-        try {
-          const sdkContext = await sdk.context;
-          console.log(
-            "[Auth] SDK context:",
-            JSON.stringify(sdkContext, null, 2)
-          );
-          if (sdkContext?.user?.fid) {
-            fid = sdkContext.user.fid;
-            console.log("[Auth] FID from SDK context:", fid);
-          }
-        } catch (contextError) {
-          console.error("[Auth] Error getting SDK context:", contextError);
-        }
-      }
-
-      if (!fid) {
-        console.error("[Auth] Could not extract FID from any source");
-        setError(
-          "Could not verify your Farcaster identity. Please try again or open this app in Warpcast."
-        );
-        setIsLoading(false);
-        return;
-      }
-
-      // Login with the FID and cryptographic auth data
-      await loginWithFid(fid, { signature, message });
+      setError(
+        "Could not verify your Farcaster identity. Open this app inside a Farcaster client to sign in."
+      );
     } catch (err) {
       console.error("[Auth] Sign-in error:", err);
       setError(
@@ -478,7 +393,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [context, loginWithFid, miniKitSignIn, isInFarcasterApp]);
+  }, [context, loginWithFid]);
 
   // Sign out
   const signOut = useCallback(() => {

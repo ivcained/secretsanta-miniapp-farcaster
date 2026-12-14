@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Button } from "~/components/ui/Button";
+import { GenerateButton } from "~/components/ui/GenerateButton";
 
 interface ThankYouModalProps {
   giftId: string;
@@ -77,9 +78,15 @@ export function ThankYouModal({ giftId, onClose, onSend }: ThankYouModalProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">
-              Or write your own
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="block text-sm font-medium">
+                Or write your own
+              </label>
+              <GenerateButton
+                type="thank_you"
+                onResult={(d) => d.message && setMessage(d.message)}
+              />
+            </div>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}

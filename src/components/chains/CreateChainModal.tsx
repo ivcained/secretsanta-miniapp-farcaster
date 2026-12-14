@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Button } from "~/components/ui/Button";
 import { useAuth } from "~/components/auth";
+import { GenerateButton } from "~/components/ui/GenerateButton";
 
 interface CreateChainModalProps {
   onClose: () => void;
@@ -40,7 +41,7 @@ export function CreateChainModal({
     joinDeadline: formatDateForInput(joinDeadline),
     giftDeadline: formatDateForInput(giftDeadline),
     revealDate: formatDateForInput(revealDate),
-    isNs: false,
+    isNs: true,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -144,9 +145,28 @@ export function CreateChainModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1">
-              Chain Name *
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="block text-sm font-medium">
+                Chain Name *
+              </label>
+              <GenerateButton
+                type="chain"
+                label="✨ Auto-fill"
+                context={{
+                  theme: formData.theme,
+                  isNs: formData.isNs,
+                  minParticipants: formData.minParticipants,
+                  maxParticipants: formData.maxParticipants,
+                }}
+                onResult={(d) =>
+                  setFormData((f) => ({
+                    ...f,
+                    name: d.name || f.name,
+                    description: d.description || f.description,
+                  }))
+                }
+              />
+            </div>
             <input
               type="text"
               value={formData.name}
@@ -198,9 +218,27 @@ export function CreateChainModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">
-              Description
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="block text-sm font-medium">
+                Description
+              </label>
+              <GenerateButton
+                type="chain"
+                label="✨"
+                context={{
+                  theme: formData.theme,
+                  isNs: formData.isNs,
+                  minParticipants: formData.minParticipants,
+                  maxParticipants: formData.maxParticipants,
+                }}
+                onResult={(d) =>
+                  setFormData((f) => ({
+                    ...f,
+                    description: d.description || f.description,
+                  }))
+                }
+              />
+            </div>
             <textarea
               value={formData.description}
               onChange={(e) =>

@@ -3,14 +3,12 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useFrameContext } from "~/components/providers/FrameProvider";
 import { sdk } from "@farcaster/miniapp-sdk";
-import { useComposeCast } from "@coinbase/onchainkit/minikit";
 import { useAuth } from "~/components/auth";
 import { AuthButton } from "~/components/auth/AuthButton";
 import { Button } from "~/components/ui/Button";
 import { ChainCard, CreateChainModal } from "~/components/chains";
 import { GiftCard, SendGiftModal, ThankYouModal } from "~/components/gifts";
 import { Snowfall } from "~/components/Snowfall";
-import { SupportDeveloperModal } from "~/components/SupportDeveloperModal";
 import { HowItWorks } from "~/components/HowItWorks";
 import { AddFramePrompt } from "~/components/AddFramePrompt";
 import { useChristmasSounds } from "~/lib/sounds";
@@ -101,7 +99,19 @@ interface ChainParticipation {
 export default function SecretSantaChain() {
   const frameContext = useFrameContext();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
-  const { composeCast } = useComposeCast();
+  const composeCast = useCallback(
+    (params: { text: string; embeds?: [] | [string] | [string, string] }) => {
+      try {
+        sdk.actions.composeCast({
+          text: params.text,
+          embeds: params.embeds,
+        });
+      } catch (err) {
+        console.error("[composeCast] failed:", err);
+      }
+    },
+    []
+  );
   const sounds = useChristmasSounds();
   const isValidScore = user?.isValidScore ?? false;
   const [activeTab, setActiveTab] = useState<TabType>("chains");
@@ -119,7 +129,6 @@ export default function SecretSantaChain() {
     recipientUsername?: string;
   } | null>(null);
   const [thankYouModal, setThankYouModal] = useState<string | null>(null);
-  const [showSupportModal, setShowSupportModal] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
   // NS IRL switch: self-declared, remembered per device.
   const [nsMode, setNsMode] = useState(false);
@@ -756,35 +765,6 @@ export default function SecretSantaChain() {
               </div>
             </div>
 
-            {/* Support Developer Card */}
-            <div className="bg-gradient-to-r from-pink-50 to-red-50 rounded-2xl p-4 border border-pink-200">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-red-400 to-pink-500 rounded-full flex items-center justify-center text-2xl shadow-lg">
-                  ❤️
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-800">
-                    Support the Developer
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    Help keep the magic alive!
-                  </p>
-                </div>
-              </div>
-              <p className="text-sm text-gray-600 mb-3">
-                Enjoying Secret Santa Chain? Consider supporting the developer
-                to help pay for servers and keep spreading holiday cheer! 🎄
-              </p>
-              <button
-                onClick={() => {
-                  sounds.playClick();
-                  setShowSupportModal(true);
-                }}
-                className="w-full bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white font-semibold py-3 rounded-xl shadow-lg transition-all hover:scale-[1.02]"
-              >
-                ❤️ Support with USDC
-              </button>
-            </div>
           </div>
         )}
 
@@ -859,10 +839,6 @@ export default function SecretSantaChain() {
               setThankYouModal(null);
             }}
           />
-        )}
-
-        {showSupportModal && (
-          <SupportDeveloperModal onClose={() => setShowSupportModal(false)} />
         )}
 
         {/* Add Miniapp Prompt */}

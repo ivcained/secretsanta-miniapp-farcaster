@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Button } from "~/components/ui/Button";
+import { GenerateButton } from "~/components/ui/GenerateButton";
 
 interface SendGiftModalProps {
   giftId: string;
@@ -96,9 +97,24 @@ export function SendGiftModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">
-              Anonymous Message
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="block text-sm font-medium">
+                Anonymous Message
+              </label>
+              <GenerateButton
+                type="gift_message"
+                context={{
+                  recipient: recipientUsername,
+                  giftType: formData.gift_type,
+                }}
+                onResult={(d) =>
+                  setFormData((f) => ({
+                    ...f,
+                    message: d.message || f.message,
+                  }))
+                }
+              />
+            </div>
             <textarea
               value={formData.message}
               onChange={(e) =>

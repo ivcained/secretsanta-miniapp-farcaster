@@ -1,6 +1,6 @@
-'use client'
+"use client";
 
-import { useMiniKit, useIsInMiniApp } from '@coinbase/onchainkit/minikit';
+import { sdk } from "@farcaster/miniapp-sdk";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
 interface SafeAreaInsets {
@@ -11,7 +11,7 @@ interface SafeAreaInsets {
 }
 
 interface MiniAppClient {
-  platformType?: 'web' | 'mobile';
+  platformType?: "web" | "mobile";
   clientFid: number;
   added: boolean;
   safeAreaInsets?: SafeAreaInsets;
@@ -41,37 +41,27 @@ const FrameContext = createContext<FrameContextType>(null);
 
 export const useFrameContext = () => useContext(FrameContext);
 
-export default function FrameProvider({ children }: { children: ReactNode }){
+export default function FrameProvider({ children }: { children: ReactNode }) {
   const [frameContext, setFrameContext] = useState<FrameContextType>(null);
-  const { context } = useMiniKit();
-  const { isInMiniApp } = useIsInMiniApp();
 
   useEffect(() => {
-    const init = async () => {
+    let cancelled = false;
+    (async () => {
       try {
-        // Small delay to ensure context is fully loaded
-        await new Promise(resolve => setTimeout(resolve, 100));
-        
-        setFrameContext({ 
-          context: context, 
-          isInMiniApp: isInMiniApp ?? false 
-        });
-        
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      } catch (error) {
-        setFrameContext({ 
-          context: { error: 'Failed to initialize' }, 
-          isInMiniApp: false 
-        });
+        const inMiniApp = await sdk.isInMiniApp();
+        let context: MiniAppContext | Record<string, unknown> | null = null;
+        if (inMiniApp) {
+          context = (await sdk.context) as unknown as MiniAppContext;
+        }
+        if (!cancelled) setFrameContext({ context, isInMiniApp: Boolean(inMiniApp) });
+      } catch {
+        if (!cancelled) setFrameContext({ context: null, isInMiniApp: false });
       }
-    }
-    
-    init();
-  }, [context, isInMiniApp])
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-  return(
-    <FrameContext.Provider value={frameContext}>
-      {children}
-    </FrameContext.Provider>
-  );
+  return <FrameContext.Provider value={frameContext}>{children}</FrameContext.Provider>;
 }

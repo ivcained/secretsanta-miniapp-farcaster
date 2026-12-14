@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useState, useEffect, useRef } from "react";
-import { useAddFrame, useMiniKit } from "@coinbase/onchainkit/minikit";
 import { sdk } from "@farcaster/miniapp-sdk";
 import { Button } from "~/components/ui/Button";
 
@@ -18,8 +17,24 @@ export function AddFramePrompt({ onClose }: AddFramePromptProps) {
   const [success, setSuccess] = useState(false);
   const hasTriggered = useRef(false);
 
-  const addFrame = useAddFrame();
-  const { context } = useMiniKit();
+  const [context, setContext] = useState<{
+    client?: { added?: boolean };
+    user?: { fid?: number };
+  } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    sdk.context
+      .then((c) => {
+        if (!cancelled) {
+          setContext(c as unknown as { client?: { added?: boolean }; user?: { fid?: number } });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Check if the miniapp is already added from context
   const isAlreadyAdded = context?.client?.added === true;
@@ -152,24 +167,10 @@ export function AddFramePrompt({ onClose }: AddFramePromptProps) {
     try {
       console.log("[AddFrame] Manual add triggered...");
 
-      // Try using OnchainKit's addFrame first
       let result = null;
-      try {
-        result = await addFrame();
-        console.log("[AddFrame] OnchainKit result:", result);
-      } catch (onchainErr) {
-        console.log(
-          "[AddFrame] OnchainKit failed, trying Farcaster SDK:",
-          onchainErr
-        );
-      }
-
-      // If OnchainKit didn't work, try Farcaster SDK directly
-      if (!result) {
-        const sdkSuccess = await callAddMiniApp();
-        if (sdkSuccess) {
-          result = true;
-        }
+      const sdkSuccess = await callAddMiniApp();
+      if (sdkSuccess) {
+        result = true;
       }
 
       if (result) {
@@ -188,7 +189,7 @@ export function AddFramePrompt({ onClose }: AddFramePromptProps) {
     } finally {
       setLoading(false);
     }
-  }, [addFrame, callAddMiniApp]);
+  }, [callAddMiniApp]);
 
   const handleClose = useCallback(() => {
     setIsVisible(false);
